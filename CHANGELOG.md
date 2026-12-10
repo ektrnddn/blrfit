@@ -5,6 +5,13 @@ and each version is preserved by its tag.
 
 ## 0.6.0.dev1 (unreleased)
 
+- The Hα virial mass (`physics.virial_mass_halpha`, and with it `target_mass` and the multi-epoch `--masses`)
+  follows Reines et al. (2013, eq. 5, as given by Reines & Volonteri 2015, eq. 1) instead of Greene & Ho (2005):
+  higher by 0.30 − 0.08 log(L_Hα / 10⁴² erg s⁻¹) dex, +0.30 dex in the median of the DESI DR2 Hα tier, so the
+  Hα and Hβ (Vestergaard & Peterson 2006) masses now agree to 0.05 dex where both exist (they were 0.30 dex
+  apart). It is also the calibration of the black hole–host relation of Reines & Volonteri (2015). The Roche
+  ceiling v_max grows and P_min shortens by 10^(±Δ/2). The fits and the Greene & Ho luminosity relations used
+  for a `pl_unphysical` continuum are unchanged.
 - The [O III] core of the Hβ complex starts where both [O III] lines best match the data (a matched filter of
   the doublet, weighted by the inverse variance and insensitive to a flat pedestal; `O3_START_MATCH_*`), not
   at the highest point of the data smoothed over three pixels. A single sky residual near the observed [O III]

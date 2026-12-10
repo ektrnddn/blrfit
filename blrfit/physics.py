@@ -144,11 +144,14 @@ def l5100_from_line(l_line, line="Halpha"):
 
 def virial_mass_halpha(l_halpha, fwhm_kms):
     """Black-hole mass in solar masses from the broad Halpha luminosity (erg/s)
-    and FWHM (km/s), Greene & Ho (2005): M = 2.0e6 (L/1e42)^0.55 (FWHM/1e3)^2.06;
-    NaN where the luminosity or the width is not positive."""
+    and FWHM (km/s), Reines et al. (2013, eq. 5) as given by Reines & Volonteri
+    (2015, eq. 1): log M = log 1.075 + 6.57 + 0.47 log(L/1e42) + 2.06 log(FWHM/1e3),
+    the method of Greene & Ho (2005) with the radius-luminosity relation of Bentz
+    et al. (2013) and a mean virial factor of 4.3; NaN where the luminosity or the
+    width is not positive."""
     l_halpha, fwhm = np.asarray(l_halpha, float), np.asarray(fwhm_kms, float)
     with np.errstate(invalid="ignore", divide="ignore"):
-        m = 2.0e6 * (l_halpha / 1e42) ** 0.55 * (fwhm / 1e3) ** 2.06
+        m = 1.075 * 10**6.57 * (l_halpha / 1e42) ** 0.47 * (fwhm / 1e3) ** 2.06
         out = np.where((l_halpha > 0) & (fwhm > 0), m, np.nan)
     return float(out) if out.ndim == 0 else out
 

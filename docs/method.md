@@ -411,7 +411,8 @@ separation a_min = R_BLR / f(q) and, seen edge-on, the active hole's line-of-sig
 amplitude v_max = √(G M_tot / a_min) / (1 + q) at the period P_min; a wider orbit is
 slower, v(P) = v_max (P / P_min)^(−1/3), so the largest change of the line-of-sight
 velocity over a time Δt is 2 v(P) |sin(π Δt / P)| at the most favourable P ≥ P_min. The
-mass is the Hα virial mass of Greene & Ho (2005) where broad Hα is measurable, else the
+mass is the Hα virial mass of Reines et al. (2013, eq. 5, as given by Reines & Volonteri 2015,
+eq. 1) where broad Hα is measurable, else the
 Hβ mass of Vestergaard & Peterson (2006) with λL_λ(5100) of the power law, and R_BLR
 follows Bentz et al. (2013). Where the power law is flagged `pl_unphysical`, λL_λ(5100)
 is instead the value implied by the broad Hα luminosity, or by the broad Hβ luminosity
@@ -438,6 +439,8 @@ Marziani P., Sulentic J. W., Dultzin-Hacyan D., Calvani M., Moles M. 1996, ApJS,
 O'Donnell J. E. 1994, ApJ, 422, 158 ·
 Paczyński B. 1971, ARA&A, 9, 183 ·
 Planck Collaboration 2020, A&A, 641, A6 ·
+Reines A. E., Greene J. E., Geha M. 2013, ApJ, 775, 116 ·
+Reines A. E., Volonteri M. 2015, ApJ, 813, 82 ·
 Salviander S., Shields G. A., Gebhardt K., Bonning E. W. 2007, ApJ, 662, 131 ·
 Schlegel D. J., Finkbeiner D. P., Davis M. 1998, ApJ, 500, 525 ·
 Shen Y. et al. 2011, ApJS, 194, 45 ·
