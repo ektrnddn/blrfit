@@ -1,8 +1,10 @@
 name: tests
 
+# Every pushed branch and every pull request: lint, the fast suite on each supported
+# Python, the built package installed on its own, and the example notebooks.
 on:
   push:
-    branches: [main, "release/**"]
+    branches: ["**"]
   pull_request:
 
 jobs:
@@ -41,3 +43,44 @@ jobs:
           python -c "import numpy, scipy, astropy; print(numpy.__version__, scipy.__version__, astropy.__version__)"
       - name: Fast test suite
         run: python -m pytest -m "not slow and not network" -n auto -q -rs
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build the sdist and the wheel
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          python -m twine check --strict dist/*
+      - name: Install the wheel alone and fit an example spectrum
+        run: |
+          python -m venv /tmp/wheel
+          /tmp/wheel/bin/python -m pip install dist/*.whl
+          cd /tmp
+          /tmp/wheel/bin/blrfit --version
+          /tmp/wheel/bin/python -c "import importlib.resources as r; t = r.files('blrfit.templates'); assert all(t.joinpath(f).is_file() for f in ('fe_optical.txt', 'fe_uv.txt', 'gal_eigenspec_Yip2004.fits'))"
+          /tmp/wheel/bin/blrfit fit "$GITHUB_WORKSPACE/examples/data/spec-0651-52141-0072.fits" --survey sdss --z 0.2288 --ebv 0 --out /tmp/fit --quiet
+          test -s /tmp/fit/spec-0651-52141-0072_fit.json
+
+  notebooks:
+    runs-on: ubuntu-latest
+    env:
+      OMP_NUM_THREADS: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      MKL_NUM_THREADS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e . nbclient ipykernel
+      - name: Run the example notebooks
+        working-directory: examples
+        run: jupyter execute --timeout=1200 quickstart.ipynb inputs.ipynb two_epochs.ipynb
