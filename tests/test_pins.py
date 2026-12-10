@@ -77,7 +77,7 @@ threshold), and a chi-square at most 10 per cent above the pin (lower is
 allowed); its rest-frame arrays must equal those of the first part. Every
 departure of a spectrum is reported in one message.
 
-The current pins, ``tests/data/pins_0.3.0.json``, are written by
+The current pins, ``tests/data/pins_0.6.0.json``, are written by
 ``tools/make_pins.py fit`` from this tree on the same four spectra and on the
 DESI example coadd (at its redrock redshift, with the E(B-V) of its fibermap),
 with the content of ``pins.json`` and a ``produced_by`` block (blrfit version,
@@ -95,7 +95,9 @@ fresh fit of the 0.1.0 pins was also held to the loose tolerances; 0.3.0
 changes the end point on these spectra by design (the continuum is started
 from several points), so the 0.1.0 pins now serve the first part only, and
 the change of every pinned number between versions is tabulated in
-``tests/data/deltas_0.1.0_to_0.2.0.csv`` and ``tests/data/deltas_0.2.0_to_0.3.0.csv``.
+``tests/data/deltas_0.1.0_to_0.2.0.csv``, ``tests/data/deltas_0.2.0_to_0.3.0.csv`` and
+``tests/data/deltas_0.3.0_to_0.6.0.csv`` (0.6.0 starts the [O III] core on a match of the
+doublet: the DESI example's Hbeta takes two broad Gaussians instead of three).
 """
 
 import json
@@ -520,9 +522,9 @@ def _rest_frame_departures(res, sp, pin):
 
 
 # ----------------------------------------------------------------------------
-# the current pins (tests/data/pins_0.3.0.json)
+# the current pins (tests/data/pins_0.6.0.json)
 # ----------------------------------------------------------------------------
-CURRENT_PINS = "pins_0.3.0.json"
+CURRENT_PINS = "pins_0.6.0.json"
 DESI_TARGETID = 39627574082538900
 
 
@@ -602,19 +604,19 @@ def test_current_pin_reproduced(pin):
 
 
 def test_current_pins_provenance():
-    """The 0.3.0 pin file names its producer (without a local path), holds the
+    """The 0.6.0 pin file names its producer (without a local path), holds the
     four SDSS spectra of the legacy pins at their redshifts, E(B-V) and
     complexes with the legacy classes and component counts (no class changed
     between the versions on these spectra; the changes of the numbers are in
-    tests/data/deltas_0.2.0_to_0.3.0.csv), and the DESI example (F for Halpha, C for
-    Hbeta); every pinned line was fitted from a converged continuum by a
+    tests/data/deltas_0.2.0_to_0.3.0.csv and tests/data/deltas_0.3.0_to_0.6.0.csv),
+    and the DESI example (F for Halpha, C for Hbeta); every pinned line was fitted from a converged continuum by a
     converged attempt, so the flag-and-keep rule of the solver is not
     exercised by the pins."""
     cur = _current_pins()
     made = cur["produced_by"]
     for k in ("blrfit", "git", "numpy", "scipy", "astropy", "python", "platform", "date"):
         assert made[k], k
-    assert made["blrfit"].startswith("0.3.0")
+    assert made["blrfit"].startswith("0.6.0")
     assert "source" not in made
     legacy = {p["file"]: p for p in _pins()}
     pins = {p["file"]: p for p in cur["pins"]}

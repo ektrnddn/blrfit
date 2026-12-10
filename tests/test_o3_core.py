@@ -57,15 +57,19 @@ def test_start_without_weights_still_matches_the_doublet():
     assert abs(oiii_start_velocity(wave, y, 0.0) - 400.0) < 60.0
 
 
-
 def test_tags_are_information_only():
     """The [O III] systemic tags reach the summary row and change no class, flag or strong-offset decision."""
     import blrfit
     from blrfit.model.fit import O3_SYS_KEYS, _o3_systemic_tags
     from synth import make_spectrum
 
-    sp = make_spectrum(z=0.6, snr=15.0, seed=4, broad=[dict(line="Hbeta", v=0.0, fwhm=4000.0, ew=80.0)],
-                       narrow=dict(ew_ha=60.0, o3=8.0, o3_wing=(-300.0, 500.0, 0.3)))
+    sp = make_spectrum(
+        z=0.6,
+        snr=15.0,
+        seed=4,
+        broad=[dict(line="Hbeta", v=0.0, fwhm=4000.0, ew=80.0)],
+        narrow=dict(ew_ha=60.0, o3=8.0, o3_wing=(-300.0, 500.0, 0.3)),
+    )
     res = blrfit.fit_spectrum(sp["wave"], sp["flux"], sp["ivar"], 0.6, complexes=("Hbeta",))
     row = blrfit.summary_row(res)
     for k in O3_SYS_KEYS:
