@@ -13,7 +13,7 @@ python -m pytest -m slow -n auto                            # the larger synthet
 
 The fast suite covers the readers, the command line, every model component, the
 classification, the Monte Carlo bookkeeping, the velocity changes between epochs on
-synthetic profiles and on a fitted spectrum, the tiers, and synthetic spectra with known answers:
+synthetic profiles and on a fitted spectrum, and synthetic spectra with known answers:
 bulk shifts of ±1200 km/s recovered to better than 60 km/s (Hα) and 80 km/s (Hβ);
 double-peaked, asymmetric and symmetric profiles classified B, C and F; narrow-line
 galaxies classified E; host-dominated spectra; discrepant [S II]; non-Gaussian narrow
@@ -21,7 +21,7 @@ lines; a narrow-line system 880 km/s from the input redshift; Hα at the edge of
 spectrum.
 
 **Pinned fits.** `tests/test_pins.py` refits five real spectra (four SDSS, one DESI) and
-compares every value of their summary rows with `tests/data/pins_0.3.0.json`. On other
+compares every value of their summary rows with `tests/data/pins_0.6.0.json`. On other
 numerical libraries the least-squares solver can end at a slightly different point of a
 degenerate decomposition, so the comparison allows such differences; with
 `BLRFIT_STRICT_PINS=1` it is exact, bit for bit, on the stack that recorded the pins
@@ -162,16 +162,11 @@ and its recovery falls below 90 per cent in some cells: Hβ is a check on Hα, n
 line. With both epochs synthetic from one real fit and refitted, the pair error covers the
 declared truth at 69–81 per cent (68 nominal) and 95–98 per cent (95 nominal).
 
-The 4σ threshold of the tiers: of the 330 SDSS pairs with no expected change, one exceeded
-3σ (0.9 expected) and none 4σ. These numbers are from the analysis behind our DESI
-search and are not reproduced by the package tests, which cover the code on synthetic and
-bundled data.
-
 ## Not validated
 
 - Real-data error calibration of the single-epoch offsets: the comparison with Liu et al.
   tests offsets, not their errors.
 - Profiles outside the model family (Lorentzian, disc, shouldered profiles), hosts from
   other stellar-population libraries, other Fe II templates; these tests are planned.
-- The earlier `blrfit.rv` (deprecated); the virial masses and the orbital bound as physics (standard
+- The virial masses and the orbital bound as physics (standard
   calibrations are applied, not tested); Mg II, including Mg II changes.

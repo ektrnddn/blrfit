@@ -249,10 +249,10 @@ def test_fit_missing_redshift_exits():
         main(["fit", DESI_EXAMPLE, "--survey", "auto", "--quiet"])  # a coadd needs --targetid
 
 
-def test_rv_command_points_to_the_python_module(capsys):
+def test_rv_command_points_to_the_pair_command(capsys):
     with pytest.raises(SystemExit) as e:
         main(["rv", SDSS_EXAMPLE, SDSS_EXAMPLE_2])
-    assert e.value.code == 2 and "blrfit.rv" in capsys.readouterr().err
+    assert e.value.code == 2 and "blrfit pair" in capsys.readouterr().err
 
 
 def test_version():

@@ -157,9 +157,6 @@ row = blrfit.pair_record(
     dict(id="2001", mjd=52141.0, kind="sdss"),
     dict(id="2013", mjd=56628.0, kind="sdss"),
 )
-tier, reasons, best = blrfit.classify_target(
-    blrfit.tiers.pair_verdicts([row]), mass=blrfit.target_mass(res_2013)
-)
 ```
 
 `measure_pair` takes two `fit_spectrum` results; the statistical errors come from the

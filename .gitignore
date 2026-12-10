@@ -9,8 +9,6 @@ dist/
 /*_fit.json
 /*_fit.png
 /*_fit.pkl
-/*_rv.json
-/*_rv.png
 /spectra/
 /fetch_manifest.json
 examples/output/

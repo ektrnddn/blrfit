@@ -20,10 +20,8 @@ velocity curves and verdicts (``blrfit.multiepoch``).
 The command-line tool ``blrfit fit`` does the same and writes a JSON summary
 and a diagnostic figure; ``blrfit pair`` fits the epochs of one object and
 measures their changes; ``blrfit multiepoch`` runs the chain of verdicts, orbit
-tests, population test and binary-fraction limit on pair tables. The candidate
-tiers of 0.4.0 (``blrfit.tiers``, ``blrfit tiers``) are deprecated since 0.5.0:
-the verdicts replace them; the module is imported on first use, with a warning,
-as the earlier ``blrfit.rv`` is. See the README for the model and its validation.
+tests, population test and binary-fraction limit on pair tables. See the README
+for the model and its validation.
 """
 
 from .model.fit import fit_spectrum, remeasure, summary_row
@@ -33,7 +31,6 @@ from .errors import monte_carlo, empirical_error
 from .plot import (
     plot_fit,
     plot_epochs_overlay,
-    plot_ccf,
     broad_residual_profile,
     rv_curve,
     plot_rv_curve,
@@ -44,7 +41,7 @@ from .physics import lambda_l_lambda, continuum_luminosity, target_mass
 from .pairs import measure_pair, pair_record, enumerate_pairs
 from . import constants, physics, pairs, multiepoch
 
-__version__ = "0.6.0.dev1"
+__version__ = "0.6.0"
 
 __all__ = [
     "fit_spectrum",
@@ -62,7 +59,6 @@ __all__ = [
     "empirical_error",
     "plot_fit",
     "plot_epochs_overlay",
-    "plot_ccf",
     "broad_residual_profile",
     "rv_curve",
     "plot_rv_curve",
@@ -83,22 +79,3 @@ __all__ = [
     "multiepoch",
     "__version__",
 ]
-
-
-def __getattr__(name):
-    """``blrfit.tiers``, the candidate tiers of 0.4.0, is imported on first use;
-    importing it warns of its deprecation (the verdicts of ``blrfit.multiepoch``
-    replace the tiers). ``blrfit.rv`` stays deprecated and is imported the same way."""
-    if name == "tiers":
-        import importlib
-
-        return importlib.import_module(".tiers", __name__)
-    if name in ("classify_target", "classify_table"):
-        import importlib
-
-        return getattr(importlib.import_module(".tiers", __name__), name)
-    if name == "rv":
-        import importlib
-
-        return importlib.import_module(".rv", __name__)
-    raise AttributeError(f"module 'blrfit' has no attribute '{name}'")

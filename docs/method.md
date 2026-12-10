@@ -360,8 +360,7 @@ the scale is held non-negative because an inverted template is not a model of th
   over ±800 km/s with the same code, in both directions: `dv_narrow` is the shift of the
   narrow lines between the epochs. It does not correct the broad shift (on SDSS pairs the
   corrected shift was no tighter than the uncorrected one); a narrow shift beyond 200 km/s
-  vetoes the pair (`frame_offset_large`), as do the fits' own systemic velocities when they
-  differ by more than 200 km/s in the tiers.
+  vetoes the pair (`frame_offset_large`).
 - **Systematic term.** On real pairs with no expected change the statistical error falls
   short by a term that is added in quadrature: `err_total` = hypot(`err`, 45 km/s) for Hα
   and hypot(`err`, 36 km/s) for Hβ, measured on consecutive DESI nights of the same
@@ -380,31 +379,9 @@ The pairs of an object are the reference epoch (the highest broad-line S/N) agai
 other epoch, and consecutive epochs against each other. Positive `s_common` means the
 later epoch is redder.
 
-## Candidate tiers
+## Orbital bound
 
-Deprecated since 0.5.0: the verdicts of `blrfit multiepoch` ([multiepoch.md](multiepoch.md)), which
-fit one velocity curve to every pair of an object's spectra with a calibrated noise model, replace
-the tiers, which judged each object by its best single pair. The command still runs.
-
-`blrfit tiers` gives one verdict per object from its pairs, with the pair, the line and
-the numbers behind it as the reason. Only pairs retained, with both epochs at an
-integrated broad-line S/N of at least 8 (below it a template matches noise), are counted,
-each with its total error. The tiers are tried in this order:
-
-| Tier | Rule |
-|---|---|
-| **disk** | a double-peaked (class B) broad profile in the reference spectrum: a disc emitter, whose peaks move with the disc; the largest change is reported |
-| **binary** | a pair whose change is at least 4σ, with a stable profile in both directions, no frame flag, the other Balmer line agreeing within 2σ of the combined error where it is measured, no class B epoch in the pair, no reversal of sign at 4σ twice over the epochs, and a change that an orbit at the virial mass allows |
-| **platinum** | the binary rule with the other line measured and agreeing (the two-line criterion of Guo et al. 2019), `shape_max` ≤ 0.3, the two directions within 2σ of each other and a broad peak S/N ≥ 8 in both epochs: a changed profile can slip under the 0.5 shape screen, and very broad low-contrast lines give direction mismatches of 2–3σ without reaching 3 |
-| **almost** | a change of at least 4σ that fails exactly one of the shape, two-line and frame conditions; a marginal change (3–4σ) that passes them all; or a change that no orbit allows or that reverses sign |
-| **profile** | the strongest change comes with a changed profile and no clean significant pair exists: variability of the line, not a bulk motion |
-| **stable** | retained pairs, none above 3σ: an upper limit on the change |
-| **none** | no retained pair with both epochs at the S/N floor |
-
-The 4σ threshold comes from the noise alone: of 330 SDSS pairs with no expected change,
-one exceeded 3σ (0.9 expected) and none 4σ.
-
-**Orbital bound.** For a circular binary in which the active black hole of virial mass
+For a circular binary in which the active black hole of virial mass
 M carries the broad-line region and the companion has mass M/q, the closest orbit that
 keeps the broad-line region inside the active hole's Roche lobe (Paczyński 1971) has the
 separation a_min = R_BLR / f(q) and, seen edge-on, the active hole's line-of-sight
@@ -419,10 +396,9 @@ is instead the value implied by the broad Hα luminosity, or by the broad Hβ lu
 when only Hβ is measurable, through the luminosity relations of Greene & Ho (2005)
 (`l5100_from_line`; the target table records `l5100_source`): the Hα mass is unchanged,
 and R_BLR of such a fit grows by 0.16 dex in the median, which lowers v_max by 16 per
-cent and lengthens P_min by a factor 1.7. With q = 0.1 (a heavier companion makes the active hole move
-fastest) a change that exceeds the bound at 2σ cannot be the active hole's orbital motion;
-otherwise the longest period that still allows it is reported for q = 0.1 and q = 1. The
-bound is a label on the candidate, not a model of the object.
+cent and lengthens P_min by a factor 1.7. The target table of `blrfit pair` gives v_max and
+P_min for q = 0.1, the heavier companion that makes the active hole move fastest, and for
+q = 1. The bound is a label on the candidate, not a model of the object.
 
 ## References
 

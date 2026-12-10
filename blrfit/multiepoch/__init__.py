@@ -7,8 +7,8 @@ The chain, in order, each stage a function that reads tables and writes a direct
    term from closed loops, and the wandering of the broad line as a damped random walk in units of its width).
 2. ``run.run_verdicts``: the spectrum check (``spectra``), then for every object and line a generalized-least-squares
    velocity curve on all its measured pairs with a stable profile and the verdict (``verdicts``): moving (the motion test
-   at p < 2.7e-3), constant, profile variable or not measurable, with the tags (steady, allowed by its mass, disappears
-   when one spectrum or one time is excluded, ...).
+   at p < 2.7e-3), constant, profile variable or not measurable, with the tags (steady, allowed by its mass, rests on
+   one spectrum or one time, ...).
 3. ``orbits.run_orbits``: the circular orbits the virial mass allows, fitted to every curve with three or more times.
 4. ``population.run_population``: strong offsets against matched objects without one.
 5. ``fraction.run_fraction``: the fraction of strong offsets that can be binaries, against the period.

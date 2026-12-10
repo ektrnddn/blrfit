@@ -30,8 +30,8 @@ gap (bound.max_change, q = 0.1, edge-on); else 'faster than its mass allows'.
   (even at the generous limit)' / 'faster at the nominal mass only' / 'allowed by its mass') are added beside them. The
   generous bound is larger at every gap, so a line too fast at the generous limit is too fast at the nominal mass.
 Leave-one-out: test 1 without each spectrum; 'rests_on' lists the spectra without which the motion falls below 3 sigma
-(tag: "disappears when one spectrum is excluded"); the same test with every spectrum of one time left out names the
-times in 'rests_on_time' (tag: "disappears when one time is excluded").
+(tag: "rests on one spectrum"); the same test with every spectrum of one time left out names the
+times in 'rests_on_time' (tag: "rests on one time").
 Width: the median broad FWHM of the spectra at each time of the curve (spectra.check()'s 'fwhm',
 as spectra.object_fwhm uses it); fwhm_ratio = the largest over the smallest. A moving line with fwhm_ratio > WIDTH_RATIO_MAX
 (1.5) is tagged "width changes": a change of profile that the velocity may follow. A tag, not a cut: no verdict changes.
@@ -50,7 +50,7 @@ from . import common as K
 from . import spectra as SP
 
 P_MOVE = 2 * stats.norm.sf(3.0)  # 2.70e-3: moving (the two-sided 3 sigma of one pair)
-P_MARG = P_MOVE  # the leave-one-out threshold: the motion disappears when it falls below 3 sigma
+P_MARG = P_MOVE  # leave-one-out: the motion rests on a spectrum without which it falls below 3 sigma
 P_STEADY = 0.01
 CLUSTER_DAYS = 30.0
 STEADY_SPAN_YR = 1.0
@@ -540,7 +540,7 @@ def analyze(o, line, rows, spec, calib, mass, z, keep=None, fwhm=None):
         if ncl == 2:
             tags.append("two spectra or one pair of times")
         elif rests:
-            tags.append("disappears when one spectrum is excluded")
+            tags.append("rests on one spectrum")
         # leave-one-time-out: the same test with every spectrum of one time left out, so that a
         # time of several spectra (an SDSS-RM season, two DESI nights) can be removed whole; names the times whose removal
         # drops the motion below P_MARG (as "year" of the time's first spectrum)
@@ -556,7 +556,7 @@ def analyze(o, line, rows, spec, calib, mass, z, keep=None, fwhm=None):
                     rests_t.append(min(drop, key=lambda k: times[k]))
         res["rests_on_time"] = ";".join(rests_t)
         if ncl >= 3 and rests_t:
-            tags.append("disappears when one time is excluded")
+            tags.append("rests on one time")
         if res.get("n_pairs_4sig", 0) >= 2:
             tags.append("two pairs above 4 sigma")
         if res.get("strict"):

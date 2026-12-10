@@ -383,48 +383,10 @@ MC_DEFAULT_N = 30
 MC_MIN_SAMPLES = 5
 
 # ----------------------------------------------------------------------------
-# Cross-correlation between epochs (rv.py, deprecated since 0.4.0: the template
-# cross-correlation of pairs.py supersedes it; its calibration was never re-measured)
+# Template cross-correlation of an epoch pair (pairs.py)
 # ----------------------------------------------------------------------------
-CCF_VMAX_KMS = 2000.0  # default search range
-CCF_WIN_FWHM = 1.5  # window +/- this * FWHM about c(1/2) ...
-CCF_WIN_MIN_KMS = 2000.0  # ... but at least this
 CCF_NSUB_FRAC = 0.07  # narrow-subtraction uncertainty, fraction of the narrow model
-CCF_CLIP_SIGMA = 5.0  # outlier clip at the first-pass minimum
 CCF_DCHI2_99 = 6.63  # Delta chi-square for a 99 per cent interval on one parameter
-CCF_SIG_FROM_99 = 2.576  # 99 per cent two-sided <-> 1 sigma
-CCF_SYS_KMS = {
-    "Halpha": 155.0,
-    "Hbeta": 79.0,
-}  # on-sky floors from consecutive DESI epochs (0.1.0 calibration; superseded with rv.py, never re-measured)
-CCF_SYS_HBETA_LOWSNR_KMS = 157.0  # Hbeta at S/N proxy < 8 (0.1.0 calibration; superseded)
-CCF_DIR_CUT_KMS = {
-    "Halpha": 466.0,
-    "Hbeta": 238.0,
-}  # direction-mismatch cut of the reliable tier (0.1.0 calibration; superseded with rv.py, never re-measured)
-CCF_PROFILE_Z_MAX = 5.0  # profile-stability cut of the reliable tier
-# Profile-stability grades for pairs across surveys (an SDSS spectrum against a
-# DESI template). z_prof is a significance: for DESI-DESI pairs its median is
-# -14 and 3 per cent of the pairs exceed 5, for SDSS-DESI pairs 43 per cent of
-# the Halpha points exceed 5 and the value rises with signal-to-noise, because
-# resolution, aperture and calibration differences between the surveys become
-# significant as the noise shrinks. The velocity scatter of such points does
-# not grow until z_prof is well above 5, so instead of the hard cut they are
-# graded and their error floor inflated. Measured on the SDSS-to-DESI velocity
-# change of the non-candidate objects of the DESI catalogue (direction cut
-# passed; Halpha 582 / 145 / 339 points, Hbeta 781 / 69 / 87 points in the
-# three grades): NMAD 143, 161, 262 km/s (Halpha) and 147, 208, 221 km/s (Hbeta).
-# The grade bounds, inflation factors and null floor are the 0.1.0 calibration,
-# measured with the frozen estimator; superseded with rv.py (0.4.0), never re-measured.
-PROFILE_GRADE_Z = (("stable", 5.0), ("mild", 10.0), ("changed", np.inf))  # upper bounds of z_prof
-PROFILE_GRADE_INFLATION = {
-    "Halpha": {"stable": 1.0, "mild": 1.15, "changed": 1.85},
-    "Hbeta": {"stable": 1.0, "mild": 1.4, "changed": 1.5},
-}
-CCF_NULL_KMS = {
-    "Halpha": 143.0,
-    "Hbeta": 147.0,
-}  # cross-survey floor of a stable-grade point (as above; 0.1.0 calibration)
 
 # ----------------------------------------------------------------------------
 # Monte Carlo alias diagnostic (errors.py)
@@ -525,7 +487,7 @@ RESIDUAL_PROTECT_KMS = 600.0
 RESIDUAL_OUTLIER_MIN_PIX = 3
 
 # ----------------------------------------------------------------------------
-# Narrow-line frame veto of an epoch pair (rv.py, frame_check)
+# Narrow-line frame veto of an epoch pair (pairs.py)
 # ----------------------------------------------------------------------------
 # Two spectra of one object share a wavelength frame only if their narrow-line
 # zero point (the [O III] 5007 shift of one against the other, or [S II] where
@@ -542,7 +504,7 @@ RESIDUAL_OUTLIER_MIN_PIX = 3
 FRAME_VETO_KMS = 200.0
 
 # ----------------------------------------------------------------------------
-# Plausibility of an epoch-pair match (rv.py: ccf_shift, shift_bidirectional)
+# Plausibility of an epoch-pair match (pairs.py)
 # ----------------------------------------------------------------------------
 # The fitted flux factor of the template (profile = factor x template + baseline).
 # Broad-line fluxes of one object differ between epochs by factors of order two
@@ -561,29 +523,6 @@ CCF_SCALE_PRODUCT_RANGE = (0.5, 2.0)
 # double-peaked or flat-topped profile can be matched onto the other with a
 # changed flux factor.
 CCF_ALT_MIN_SEP_KMS = 500.0
-
-# ----------------------------------------------------------------------------
-# Two-stage shift search (rv.py, ccf_shift)
-# ----------------------------------------------------------------------------
-# The curve statistic G = chi-square - N_pix compares shifts that may use
-# different numbers of pixels. Where the two profiles differ (reduced
-# chi-square above one) every pixel removed lowers G, so a search over shifts
-# with different pixel sets drifts toward the shifts at which the template
-# leaves the window: on the DR1 bench two DESI epochs 22 days apart gave
-# -4480 km/s with a 5000 km/s search. Every scan therefore uses the window
-# pixels that have data in both spectra at each of its shifts. A floor on the
-# overlap fraction does not work instead: the windows of broad lines (+/- 1.5
-# FWHM) reach the edges of the fitted spectrum (median width 23000 km/s in
-# Halpha on the bench), so every shift loses overlap and a floor of 0.95 caps
-# the search at about 900 km/s.
-# Stage 1 keeps at least this fraction of the window's pixels; where +/- vmax
-# would keep fewer, the search range is reduced until it does.
-CCF_COMMON_MIN_FRAC = 0.5
-# Stage 2 measures the shift over shifts within this range of the stage-1
-# minimum (at least CCF_REFINE_HALF_PIX pixels, room for the polynomial
-# refinement over +/- 10 pixels), on nearly the whole window.
-CCF_REFINE_HALF_KMS = 600.0
-CCF_REFINE_HALF_PIX = 20
 
 # ----------------------------------------------------------------------------
 # Velocity changes between epochs (pairs.py)
@@ -638,32 +577,3 @@ PAIR_SHAPE_MAX = 0.5
 # this fractional width (narrow="prior"); the validated configuration keeps
 # every epoch's own narrow model (narrow="none").
 PAIR_PRIOR_FRAC = 0.10
-
-# ----------------------------------------------------------------------------
-# Candidate tiers from the pairs of a target (tiers.py)
-# ----------------------------------------------------------------------------
-# A change counts as a mover at TIER_SIG_BINARY times its total error: under
-# pure noise one of 330 SDSS pairs exceeded three sigma (0.9 expected) and
-# none four. Between TIER_SIG_MARGINAL and TIER_SIG_BINARY it is marginal.
-TIER_SIG_BINARY = 4.0
-TIER_SIG_MARGINAL = 3.0
-# The other Balmer line, where measured, must agree within this many sigma of
-# the combined error.
-TIER_TWO_LINE_NSIG = 2.0
-# The two fits' own systemic velocities must agree: a difference of hundreds of
-# km/s is a failed narrow-line fit in one epoch, not a frame to measure in.
-TIER_VSYS_MAX_KMS = 200.0
-# Both epochs of a counted pair need this integrated broad-line S/N, the floor
-# of the validation; below it a template matches noise.
-TIER_SNR_MIN = 8.0
-# The platinum tier, the two-line criterion of Guo et al. (2019) made strict:
-# a changed profile slips under the shape screen of 0.5 per pixel, and very
-# broad low-contrast lines give direction mismatches of two to three sigma
-# without reaching three.
-TIER_PLATINUM_SHAPE_MAX = 0.3
-TIER_PLATINUM_MISMATCH_NSIG = 2.0
-TIER_PLATINUM_PEAK_SNR = 8.0
-# Orbital plausibility: a change above the largest change any orbit allows at
-# the virial mass, at this many sigma below the measured value, cannot be the
-# active hole's orbital motion (physics.orbital_limits, mass ratio 0.1).
-TIER_ORBIT_NSIG = 2.0

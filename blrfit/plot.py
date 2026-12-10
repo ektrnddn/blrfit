@@ -183,32 +183,6 @@ def plot_epochs_overlay(results, labels, name="Hbeta", vwin=12000.0, normalize=T
     return ax.figure if own else ax
 
 
-def plot_ccf(pair, title="", ax=None):
-    """The chi-square excess curve G(n) of a ``rv.ccf_shift``, ``rv.shift_bidirectional``
-    or ``rv.pair_analysis(details=True)`` result, with the minimum and the 99 per cent interval."""
-    import matplotlib.pyplot as plt
-
-    own = ax is None
-    if own:
-        fig, ax = plt.subplots(figsize=(6.5, 4))
-    s = pair["details"].get("s_ab") if isinstance(pair.get("details"), dict) else pair.get("s_ab", pair)
-    if s is None or "curve" not in s:
-        ax.text(0.5, 0.5, "no cross-correlation curve", ha="center", transform=ax.transAxes)
-        return ax.figure if own else ax
-    dv, G = s["curve"]
-    ax.plot(dv, G, ".-", ms=3, lw=0.8, color="0.3")
-    ax.axvline(
-        pair["dv"], color="tab:red", lw=1.0, label=f"dv = {pair['dv']:+.0f} +/- {pair['err']:.0f} km/s"
-    )
-    if np.isfinite(s.get("err_lo", np.nan)) and np.isfinite(s.get("err_hi", np.nan)):
-        ax.axvspan(s["err_lo"], s["err_hi"], color="tab:red", alpha=0.12, label="99 per cent interval")
-    ax.set_xlabel("shift of epoch relative to template (km/s)")
-    ax.set_ylabel(r"$\chi^2 - N_{\rm pix}$")
-    ax.legend(fontsize=8)
-    ax.set_title(title, fontsize=10)
-    return ax.figure if own else ax
-
-
 def plot_pair(rec, title="", figsize=(12, 8)):
     """Figure of one line of an epoch pair from ``pairs.measure_pair(...,
     details=True)``: the two epochs' broad-only data with A's template at the
@@ -320,9 +294,9 @@ def rv_curve(epochs, name="Hbeta", key="c50_sys", ekey="c50_sys"):
     spectra: ``epochs`` is a list of (mjd, label, res). Returns arrays of
     rest-frame years since the first epoch, the offset ``key`` and its Monte
     Carlo error, plus a weighted linear (constant-acceleration) fit
-    v = v0 + a t, or None with fewer than two dated epochs. The
-    cross-correlation of ``rv.py`` is the preferred measure of a change; this
-    is the decomposition-based cross-check."""
+    v = v0 + a t, or None with fewer than two dated epochs. The template
+    cross-correlation of ``pairs.py`` is the preferred measure of a change;
+    this is the decomposition-based cross-check."""
     rows = []
     for mjd, lab, res in epochs:
         if name not in res["meas"] or not np.isfinite(mjd) or mjd > 1e8:

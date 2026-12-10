@@ -6,12 +6,10 @@ Command-line interface.
     blrfit fetch --ra RA --dec DEC [--out DIR] [...]                 download them without fitting
     blrfit pair  SPECTRUM SPECTRUM [...] [--out DIR]                 the epochs of one object: fits, velocity changes
     blrfit multiepoch calibrate|verdicts|orbits|population|fraction  velocity curves and verdicts from pair tables
-    blrfit tiers PAIRS [...] [--out FILE]                            the candidate tiers of 0.4.0 (deprecated)
 
 Successful point fits include explicit unavailable-line outcomes. Input or
 fitting exceptions return a nonzero status; public batches retain failed products
-in their manifests. The earlier between-epoch routines of ``blrfit.rv`` are
-deprecated since 0.4.0; ``blrfit pair`` supersedes them.
+in their manifests.
 """
 
 from __future__ import annotations
@@ -21,12 +19,11 @@ import copy
 import json
 import os
 import sys
-from collections import Counter
 
 import numpy as np
 
 from . import __version__
-from .batch import ordered_map, read_list, read_rows, scalar, summary_table, table_format, write_table
+from .batch import ordered_map, read_list, scalar, summary_table, table_format, write_table
 from .constants import COMPLEX_WINDOW, MAX_BROAD, DBIC, ERR_FLOOR
 from .io import read_spectrum, is_desi_coadd, is_sdss_spec
 from .io.dust import sfd_ebv
@@ -902,62 +899,6 @@ def cmd_pair(a):
 
 
 # ----------------------------------------------------------------------------
-# tiers
-# ----------------------------------------------------------------------------
-def _target_tables(a):
-    """The target tables: --targets, else the targets table written beside each pair table."""
-    if a.targets:
-        return list(a.targets)
-    return [t for t in (_sibling(p, "targets") for p in a.pairs) if os.path.exists(t)]
-
-
-def cmd_tiers(a):
-    from .tiers import TIERS, TIER_TEXT, classify_table
-
-    out = _silent if a.quiet else print
-    out(
-        "blrfit tiers is deprecated since 0.5.0: the verdicts of 'blrfit multiepoch' replace the candidate tiers"
-    )
-    rows = []
-    for path in a.pairs:
-        if not os.path.exists(path):
-            sys.exit(f"file not found: {path}")
-        try:
-            rows += read_rows(path)
-        except (ValueError, OSError) as e:
-            sys.exit(f"cannot read {path}: {e}")
-    masses, classes = {}, {}
-    for path in _target_tables(a):
-        try:
-            targets = read_rows(path)
-        except (ValueError, OSError) as e:
-            sys.exit(f"cannot read {path}: {e}")
-        for r in targets:
-            low = {str(k).lower(): v for k, v in r.items()}
-            tid = str(low.get("targetid", ""))
-            masses[tid] = low
-            classes[tid] = {
-                "Halpha": low.get("class_halpha", low.get("ha_class", "")) or "",
-                "Hbeta": low.get("class_hbeta", low.get("hb_class", "")) or "",
-            }
-    tiers = classify_table(rows, masses, classes)
-    if not tiers:
-        out("no pair rows")
-        return 1
-    for t in tiers:
-        out(f"{t['targetid']}: {t['tier']}: {t['reason']}")
-    counts = Counter(t["tier"] for t in tiers)
-    out("  " + ", ".join(f"{k} {counts[k]}" for k in TIERS if counts[k]))
-    for k in TIERS:
-        if counts[k]:
-            out(f"  {k}: {TIER_TEXT[k]}")
-    table = a.out or os.path.join(os.path.dirname(os.path.abspath(a.pairs[0])), "blrfit_tiers.ecsv")
-    write_table(summary_table(tiers, meta=dict(BLRFIT=__version__)), table)
-    out(f"-> {table}")
-    return 0
-
-
-# ----------------------------------------------------------------------------
 # fetch
 # ----------------------------------------------------------------------------
 def cmd_fetch(a):
@@ -1023,18 +964,6 @@ the printed table (velocities in km/s):
   shape          the profile-change statistic per pixel: at most 0.5 for a stable profile
   scale, rev     the template flux scale of each direction (A over B, B over A)
   flags          screens and warnings, explained below the table
-"""
-
-TIERS_HELP = """\
-deprecated since 0.5.0: the verdicts of 'blrfit multiepoch' replace the tiers. Tiers, in the order they are tried:
-  disk           a double-peaked (class B) broad profile in the reference spectrum: a disc emitter
-  platinum       a change of at least 4 sigma with a stable profile, both Balmer lines agreeing, the two
-                 directions within 2 sigma, broad peak S/N >= 8 in both epochs, and an orbit that allows it
-  binary         the same without the conditions on the second line, the directions and the peak S/N
-  almost         a significant change that fails one condition, or a marginal one (3-4 sigma) that passes all
-  profile        the strongest change comes with a changed profile: variability, not a bulk motion
-  stable         no change above 3 sigma: an upper limit
-  none           no retained pair with both epochs at the S/N floor of 8
 """
 
 
@@ -1237,30 +1166,6 @@ def build_parser():
     _add_fit_options(q, pairs=True)
     q.set_defaults(func=cmd_pair, stem=None)
 
-    t = sub.add_parser(
-        "tiers",
-        help="candidate tiers from pair tables (deprecated since 0.5.0)",
-        description="Deprecated since 0.5.0: the verdicts of 'blrfit multiepoch' replace the tiers. The candidate tier\n"
-        "of every object of one or more pair tables written by 'pair': one row per object with the tier, its\n"
-        "reason and the pair behind it.",
-        epilog=TIERS_HELP,
-        formatter_class=argparse.RawDescriptionHelpFormatter,
-    )
-    t.add_argument("pairs", nargs="+", metavar="PAIRS", help="pair tables (.fits, .ecsv or .csv)")
-    t.add_argument(
-        "--targets",
-        nargs="+",
-        metavar="TABLE",
-        help="target tables with the reference classes and masses (default: the table beside each pair table)",
-    )
-    t.add_argument(
-        "--out",
-        metavar="FILE",
-        help="the tier table (default: blrfit_tiers.ecsv beside the first pair table)",
-    )
-    t.add_argument("--quiet", action="store_true", help="print nothing")
-    t.set_defaults(func=cmd_tiers)
-
     g = sub.add_parser(
         "fetch",
         help="download public spectra without fitting",
@@ -1400,12 +1305,12 @@ def _multiepoch_parser(sub):
 def main(argv=None):
     p = build_parser()
     args = sys.argv[1:] if argv is None else list(argv)
-    if args[:1] == ["rv"]:
-        p.exit(
-            2,
-            "blrfit: the rv command was removed in version 0.3.0 and blrfit.rv is deprecated since "
-            "0.4.0: use blrfit pair\n",
-        )
+    removed = {
+        "rv": "the rv command was removed in 0.3.0 and blrfit.rv in 0.6.0: use blrfit pair",
+        "tiers": "the tiers command was removed in 0.6.0: use blrfit multiepoch",
+    }
+    if args[:1] and args[0] in removed:
+        p.exit(2, f"blrfit: {removed[args[0]]}\n")
     a = p.parse_args(args)
     try:
         return a.func(a)

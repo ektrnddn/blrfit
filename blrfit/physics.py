@@ -191,8 +191,8 @@ def orbital_limits(m_active, r_blr_ltd, q=0.1):
     velocity amplitude of the active hole seen edge-on (km/s) and the period
     (years) at that separation. A wider orbit is slower, v = vmax (P/pmin)^(-1/3),
     so vmax is the largest orbital velocity the active hole can have and pmin the
-    shortest period. The permissive bound of the tiers takes q = 0.1, the
-    heavier companion that makes the active hole move fastest. Returns
+    shortest period. The default q = 0.1 is the permissive bound: the heavier
+    companion makes the active hole move fastest. Returns
     dict(amin_pc, vmax_kms, pmin_yr), NaN where the inputs are not positive."""
     m, r, q = np.asarray(m_active, float), np.asarray(r_blr_ltd, float), float(q)
     with np.errstate(invalid="ignore", divide="ignore"):
