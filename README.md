@@ -2,9 +2,10 @@
 
 Broad-line profiles, velocity offsets and velocity changes for AGN spectra.
 
+[![PyPI](https://img.shields.io/pypi/v/blrfit)](https://pypi.org/project/blrfit/)
 [![tests](https://github.com/ektrnddn/blrfit/actions/workflows/tests.yml/badge.svg)](https://github.com/ektrnddn/blrfit/actions/workflows/tests.yml)
 ![Python 3.10–3.14](https://img.shields.io/badge/python-3.10%E2%80%933.14-blue)
-[![licence: MIT](https://img.shields.io/badge/licence-MIT-green)](LICENSE)
+[![licence: MIT](https://img.shields.io/badge/licence-MIT-green)](https://github.com/ektrnddn/blrfit/blob/main/LICENSE)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23287993.svg)](https://doi.org/10.5281/zenodo.23287993)
 
 blrfit fits the Hα and Hβ regions of an optical AGN spectrum and measures the broad-line
@@ -22,7 +23,7 @@ Dadiani & Palmese (2026).
 It reads DESI coadds, SDSS spectra and spectra in tables or FITS images, and downloads
 public DESI DR1/EDR and SDSS DR17 spectra by DESI TARGETID or sky position.
 
-![Broad Hβ profiles of four SDSS quasars, one of each class](docs/figures/classes.png)
+![Broad Hβ profiles of four SDSS quasars, one of each class](https://raw.githubusercontent.com/ektrnddn/blrfit/main/docs/figures/classes.png)
 
 *Broad Hβ of four SDSS quasars, one of each class, after subtraction of the fitted
 continuum and narrow lines (grey, smoothed by 150 km/s), with the broad model (black).
@@ -33,12 +34,15 @@ the dot its midpoint c(1/2), whose velocity is the offset Δv. Made by
 ## Install
 
 ```bash
-python -m pip install "blrfit[fetch] @ git+https://github.com/ektrnddn/blrfit.git@v0.5.0"
+python -m pip install blrfit
 ```
 
-Python 3.10 or later. The `fetch` extra is needed only to download public spectra;
+Python 3.10 or later. `python -m pip install "blrfit[fetch]"` adds what is needed to
+download public spectra;
 `dust` adds the SFD98 map for the Galactic extinction of SDSS and generic spectra
-(fetch the map once with `python -c "import dustmaps.sfd; dustmaps.sfd.fetch()"`).
+(fetch the map once with `python -c "import dustmaps.sfd; dustmaps.sfd.fetch()"`). The
+version under development installs with
+`python -m pip install "git+https://github.com/ektrnddn/blrfit.git"`.
 
 ## Quick start
 
@@ -79,8 +83,19 @@ rec = blrfit.measure_pair(res, res2, "Hbeta")
 rec["s_common"], rec["err"], rec["retained"], rec["flags"]
 ```
 
-A walk-through with outputs: [examples/quickstart.ipynb](examples/quickstart.ipynb). More on
-inputs (DESI, SDSS, tables, public searches, lists, extinction): [docs/inputs.md](docs/inputs.md).
+## Examples
+
+Three notebooks, with their outputs, run on the public spectra in `examples/data`:
+
+- [quickstart.ipynb](https://github.com/ektrnddn/blrfit/blob/main/examples/quickstart.ipynb): one spectrum, its measurements, classes,
+  flags and figure, a table of several fits, Monte Carlo errors;
+- [inputs.ipynb](https://github.com/ektrnddn/blrfit/blob/main/examples/inputs.ipynb): a DESI coadd, SDSS files and a table in other
+  units and frames;
+- [two_epochs.ipynb](https://github.com/ektrnddn/blrfit/blob/main/examples/two_epochs.ipynb): the velocity change of the broad lines
+  between two dated spectra of one quasar.
+
+More on inputs (DESI, SDSS, tables, public searches, lists, extinction):
+[docs/inputs.md](https://github.com/ektrnddn/blrfit/blob/main/docs/inputs.md).
 
 ## What you get
 
@@ -102,10 +117,9 @@ the change `s_common` of the later epoch relative to the earlier, its error `err
 shape statistic, the screens and flags), a target table (reference epoch, classes, virial
 mass, orbital limits) and one figure per pair. For many objects, `blrfit multiepoch` turns
 pair tables into velocity curves and verdicts, orbit tests, a matched comparison of strong
-offsets and a binary-fraction limit ([docs/multiepoch.md](docs/multiepoch.md)); the
-candidate tiers of 0.4.0 (`blrfit tiers`) are deprecated.
+offsets and a binary-fraction limit ([docs/multiepoch.md](https://github.com/ektrnddn/blrfit/blob/main/docs/multiepoch.md)).
 
-Every column, unit and flag: [docs/outputs.md](docs/outputs.md).
+Every column, unit and flag: [docs/outputs.md](https://github.com/ektrnddn/blrfit/blob/main/docs/outputs.md).
 
 ## How it works
 
@@ -127,10 +141,11 @@ Every column, unit and flag: [docs/outputs.md](docs/outputs.md).
   epoch's continuum- and narrow-subtracted data, with the flux scale, an offset and a
   slope solved at every trial shift; both directions are measured and averaged; a shape
   statistic tells a moved profile from a changed one, and the narrow lines check the frame.
-- **Tiers**: fixed rules on the pairs of an object: disk, binary, platinum (both lines),
-  almost, profile, stable, none.
+- **Velocity curves and verdicts**: from every pair of an object's dated spectra, a
+  velocity curve per line with a calibrated noise model, and a verdict: moving, constant,
+  profile variable or not measurable.
 
-Details, and the reason for each choice: [docs/method.md](docs/method.md).
+Details, and the reason for each choice: [docs/method.md](https://github.com/ektrnddn/blrfit/blob/main/docs/method.md).
 
 ## Uncertainties
 
@@ -140,7 +155,7 @@ host and the number of broad components held fixed. They are statistical errors,
 conditional on the model. On 2,640 synthetic spectra the errors of Δv covered the truth
 as they should in all 16 checks, while 5 of the 32 coverage checks of widths and fluxes
 were inconclusive. Errors are withheld when the draws split between separate solutions. See
-[docs/validation.md](docs/validation.md), which also describes one known failure.
+[docs/validation.md](https://github.com/ektrnddn/blrfit/blob/main/docs/validation.md), which also describes one known failure.
 
 The error of a velocity change is statistical, from the pixel noise of both epochs
 through the curvature of the chi-square curve, plus a term per line measured on pairs of
@@ -160,22 +175,27 @@ rate; injected shifts of up to 2,500 km/s are recovered without attenuation.
 - Mg II is fitted but not validated, and a Mg II change carries no calibrated error term.
 - Velocity changes are calibrated for Hα and Hβ between DESI nights and between SDSS and
   DESI epochs, at the precision of single DESI spectra; a changed profile is reported but
-  never counted as a motion. The earlier `blrfit.rv` and the candidate tiers (`blrfit.tiers`)
-  are deprecated: importing them warns.
+  never counted as a motion.
 - Redshifts are inputs, not measured, and fluxes keep the calibration of the input.
 
 ## Citing
 
-Please cite the software with the metadata in [CITATION.cff](CITATION.cff) ("Cite this
+Please cite the software with the metadata in [CITATION.cff](https://github.com/ektrnddn/blrfit/blob/main/CITATION.cff) ("Cite this
 repository" on GitHub), and the papers behind the parts you use (listed in
-[docs/method.md](docs/method.md#references)). Each release is archived on Zenodo: version 0.5.0
+[docs/method.md](https://github.com/ektrnddn/blrfit/blob/main/docs/method.md#references)). Each release is archived on Zenodo: version 0.5.0
 has the DOI [10.5281/zenodo.23675266](https://doi.org/10.5281/zenodo.23675266), version 0.4.0
 [10.5281/zenodo.23287994](https://doi.org/10.5281/zenodo.23287994), and
 [10.5281/zenodo.23287993](https://doi.org/10.5281/zenodo.23287993) always resolves to the latest version.
 
+## Questions and contributions
+
+Questions, bug reports and requests go to the
+[issues](https://github.com/ektrnddn/blrfit/issues); how to report a problem and to propose
+a change is in [CONTRIBUTING.md](https://github.com/ektrnddn/blrfit/blob/main/CONTRIBUTING.md).
+
 ## Licence
 
-MIT; see [LICENSE](LICENSE). The licence covers the code. The Fe II templates and the
+MIT; see [LICENSE](https://github.com/ektrnddn/blrfit/blob/main/LICENSE). The licence covers the code. The Fe II templates and the
 galaxy eigenspectra were obtained from the PyQSOFit repository (Guo, Shen & Wang 2018;
 GPL-3.0 code licence) and are the published data of the authors listed in
 `blrfit/templates/README.md`.
