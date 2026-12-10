@@ -2,16 +2,13 @@ cff-version: 1.2.0
 message: "If you use this software, please cite it as below, together with the relevant methodological references listed in the documentation."
 type: software
 title: "blrfit: broad AGN emission lines against the narrow-line systemic velocity"
-version: 0.5.0
-date-released: 2026-10-26
-doi: 10.5281/zenodo.23675266
+version: 0.6.0
+date-released: 2026-12-10
+doi: 10.5281/zenodo.23287993
 identifiers:
   - type: doi
     value: 10.5281/zenodo.23287993
     description: "Concept DOI of the software, resolving to its latest version"
-  - type: doi
-    value: 10.5281/zenodo.23675266
-    description: "DOI of version 0.5.0"
 license: MIT
 repository-code: "https://github.com/ektrnddn/blrfit"
 authors:

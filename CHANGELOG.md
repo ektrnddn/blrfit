@@ -3,7 +3,13 @@
 The full notes of versions up to 0.2.0 are attached to the v0.3.0rc1 pre-release on GitHub,
 and each version is preserved by its tag.
 
-## 0.6.0.dev1 (unreleased)
+## 0.6.0 (unreleased)
+
+The version of the fits of Dadiani & Palmese (2026): the Hβ complex gains a broad [O III] base, its [O III] core
+starts on a match of the doublet, and the Hα virial mass follows Reines et al. (2013). The deprecated `blrfit.rv`
+and candidate tiers are removed, and the package is published on PyPI.
+
+### Fits and masses
 
 - The Hα virial mass (`physics.virial_mass_halpha`, and with it `target_mass` and the multi-epoch `--masses`)
   follows Reines et al. (2013, eq. 5, as given by Reines & Volonteri 2015, eq. 1) instead of Greene & Ho (2005):
@@ -24,23 +30,46 @@ and each version is preserved by its tag.
   `o3_wing_dv` (wing velocity from the core) and `tags`, with `o3_weak` (no [O III] detected: the systemic is the
   input redshift) and `o3_wing_red` (wing more than 300 km/s redward of the core). Tags are information only: no
   class, flag, measurable or strong-offset rule reads them.
+- The Hβ complex gains a broad [O III] base, fitted only where the selected fit puts a narrow broad Gaussian
+  between the [O III] lines; every other fit is unchanged.
+  - The base: a second, broad wing on [O III] λλ4959, 5007, with σ 800–2500 km/s and centre −3000 to +500 km/s,
+    and the wing no wider than the base.
+  - The trigger: a broad Gaussian centred more than 5500 km/s redward of the systemic velocity with
+    FWHM < 0.7 |v|. The complex is then refitted with the base, which is kept unless its BIC is worse by more
+    than 10 (`O3_BASE_*` in `constants.py`, `docs/method.md`).
+  - On the DESI DR2 Hβ tier, where 1,299 of 2,183 two-peaked class-B fits had a false red peak between the
+    [O III] lines, the rule removes 1,103 of them. It changes 12 of 884 genuine-looking double-peaked fits and
+    none of 122 visually inspected class-A strong offsets.
+  - New measures `o3_base`, `o3_base_trigger`, `o3_base_dbic` and `c50_sys_alt` in the summary row, and the
+    decision record `fits['Hbeta']['o3_base']`. The Monte Carlo draws keep the base where the fit kept it.
+  - `fit_spectrum(o3_base=False)` and `blrfit fit --no-oiii-base` give the fit of 0.5.0.
+- New pins, `tests/data/pins_0.6.0.json`, recorded on the reference stack, and the change of every pinned number
+  from 0.3.0 in `tests/data/deltas_0.3.0_to_0.6.0.csv`: the four SDSS spectra move by at most 0.1 km/s; the DESI
+  example's Hβ takes two broad Gaussians instead of three and its c50_sys moves by −7 km/s, class C in both.
 
-## 0.6.0.dev0 (unreleased)
+### Multi-epoch verdicts
 
-The Hβ complex gains a broad [O III] base, fitted only where the selected fit puts a narrow broad Gaussian
-between the [O III] lines; every other fit is unchanged.
+- The leave-one-out tags read `rests on one spectrum` and `rests on one time` (were `disappears when one
+  spectrum is excluded` and `disappears when one time is excluded`), the words of the paper; the columns
+  `rests_on` and `rests_on_time` are unchanged.
 
-- The base: a second, broad wing on [O III] λλ4959, 5007, with σ 800–2500 km/s and centre −3000 to +500 km/s,
-  and the wing no wider than the base.
-- The trigger: a broad Gaussian centred more than 5500 km/s redward of the systemic velocity with
-  FWHM < 0.7 |v|. The complex is then refitted with the base, which is kept unless its BIC is worse by more
-  than 10 (`O3_BASE_*` in `constants.py`, `docs/method.md`).
-- On the DESI DR2 Hβ tier, where 1,299 of 2,183 two-peaked class-B fits had a false red peak between the
-  [O III] lines, the rule removes 1,103 of them. It changes 12 of 884 genuine-looking double-peaked fits and
-  none of 122 visually inspected class-A strong offsets.
-- New measures `o3_base`, `o3_base_trigger`, `o3_base_dbic` and `c50_sys_alt` in the summary row, and the
-  decision record `fits['Hbeta']['o3_base']`. The Monte Carlo draws keep the base where the fit kept it.
-- `fit_spectrum(o3_base=False)` and `blrfit fit --no-oiii-base` give the fit of 0.5.0.
+### Removed
+
+- `blrfit.rv`, `blrfit.rv_policy`, `blrfit.tiers`, the `blrfit tiers` command, `plot_ccf` and the constants
+  only they used, deprecated since 0.4.0 (`rv`) and 0.5.0 (`tiers`): `blrfit pair` and `blrfit multiepoch`
+  replace them, and `blrfit rv` or `blrfit tiers` now says so. Pair tables and run directories are unchanged.
+
+### Packaging and documentation
+
+- On PyPI: `python -m pip install blrfit`. Publishing a GitHub release builds the package from its tag and
+  uploads it (`.github/workflows/publish.yml`, trusted publishing, no stored token).
+- The licence is declared as an SPDX expression (`license = "MIT"`, `license-files`; setuptools ≥ 77).
+- The source distribution leaves out `tests/data/multiepoch`; the tests that read it skip without it.
+- Continuous integration runs on every pushed branch, installs the built wheel on its own and fits an
+  example with it, and runs the example notebooks.
+- Two example notebooks beside the quickstart: `inputs.ipynb` (a DESI coadd, SDSS files, a table in other
+  units and frames) and `two_epochs.ipynb` (the velocity change between two dated spectra); README links
+  that work on PyPI; `CONTRIBUTING.md` and issue templates.
 
 ## 0.5.0 (2026-10-26)
 
