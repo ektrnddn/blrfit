@@ -5,7 +5,7 @@ and each version is preserved by its tag.
 
 ## 0.6.0 (unreleased)
 
-The version of the fits of Dadiani & Palmese (2026): the Hβ complex gains a broad [O III] base, its [O III] core
+The version of the fits of Dadiani (2026): the Hβ complex gains a broad [O III] base, its [O III] core
 starts on a match of the doublet, and the Hα virial mass follows Reines et al. (2013). The deprecated `blrfit.rv`
 and candidate tiers are removed, and the package is published on PyPI.
 
@@ -74,8 +74,8 @@ and candidate tiers are removed, and the package is published on PyPI.
 ## 0.5.0 (2026-10-26)
 
 The fitter and the pair measurement are unchanged from 0.4.0 (the pinned fits of `tests/data/pins_0.3.0.json`
-and the pair tests hold); 0.5.0 adds the multi epoch analysis of pair tables, the chain of Dadiani & Palmese
-(2026) from the noise model to the binary-fraction limit, and deprecates the candidate tiers.
+and the pair tests hold); 0.5.0 adds the multi epoch analysis of pair tables, the chain of Dadiani (2026)
+from the noise model to the binary-fraction limit, and deprecates the candidate tiers.
 
 - `blrfit multiepoch`, with the stages `calibrate`, `verdicts`, `orbits`, `population` and `fraction`
   (`docs/multiepoch.md`): the noise model calibrated on objects whose broad lines should not move (a jitter

@@ -18,7 +18,7 @@ Between the dated spectra of one object, the velocity change of each broad line 
 measured by sliding one epoch's fitted profile across the other epoch's data; from every
 pair of an object's spectra, a velocity curve per line and a verdict: moving, constant,
 profile variable or not measurable, with the orbit tests and the population tests of
-Dadiani & Palmese (2026).
+Dadiani (2026).
 
 It reads DESI coadds, SDSS spectra and spectra in tables or FITS images, and downloads
 public DESI DR1/EDR and SDSS DR17 spectra by DESI TARGETID or sky position.

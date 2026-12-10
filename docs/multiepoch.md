@@ -1,8 +1,8 @@
 # Velocity curves and verdicts
 
 `blrfit multiepoch` takes the pair tables of `blrfit pair` for many objects and decides, object by
-object and line by line, whether the broad line moves. It is the analysis of Dadiani & Palmese
-(2026, "Cosmic Pairs"), Sections 4.5–4.8 and 6, and every definition below is theirs.
+object and line by line, whether the broad line moves. It is the analysis of Dadiani
+(2026, "Cosmic Pairs"), Sections 4.5–4.8 and 6, and every definition below comes from it.
 
 ```
 blrfit multiepoch calibrate  --pairs PAIRS.csv --catalog CATALOG                 --out DIR
