@@ -1,5 +1,4 @@
-"""The pair and tiers commands on the two bundled SDSS epochs of J001224 (the tiers are deprecated since 0.5.0: the
-pair command no longer writes a tier table; the tiers command still classifies a pair table)."""
+"""The pair command on the two bundled SDSS epochs of J001224."""
 
 import numpy as np
 import pytest
@@ -7,11 +6,6 @@ import pytest
 from blrfit.batch import read_rows
 from blrfit.cli import main
 from blrfit.pairs import PAIR_COLUMNS
-import warnings
-
-with warnings.catch_warnings():
-    warnings.simplefilter("ignore", DeprecationWarning)
-    from blrfit.tiers import TIERS, TIER_COLUMNS
 from conftest import SDSS_EXAMPLE, SDSS_EXAMPLE_2, Z_J001224
 
 
@@ -97,18 +91,6 @@ def test_saved_fits_reproduce_the_pairs(paired, tmp_path):
             assert np.isclose(a[k], b[k], rtol=1e-9, equal_nan=True), k
     assert (tmp_path / "pairs_targets.csv").exists() and not (tmp_path / "pairs_tiers.csv").exists()
     assert not list(tmp_path.glob("*_pair.png"))
-
-
-def test_tiers_command(paired, tmp_path, capsys):
-    out = paired
-    rc = main(["tiers", str(out / "blrfit_pairs.ecsv"), "--out", str(tmp_path / "tiers.ecsv")])
-    assert rc == 0
-    printed = capsys.readouterr().out
-    tiers = read_rows(tmp_path / "tiers.ecsv")
-    targets = read_rows(out / "blrfit_targets.ecsv")
-    assert len(tiers) == 1 and list(tiers[0]) == list(TIER_COLUMNS) and tiers[0]["tier"] in TIERS
-    assert f"object: {tiers[0]['tier']}" in printed and "deprecated" in printed
-    assert targets[0]["n_epochs"] == 2
 
 
 def test_pair_needs_two_epochs(tmp_path):

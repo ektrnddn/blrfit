@@ -9,13 +9,13 @@ from blrfit import physics as P
 
 
 def test_virial_masses_and_radius():
-    assert P.virial_mass_halpha(1e42, 3000.0) == pytest.approx(2.0e6 * 3.0**2.06)
+    assert P.virial_mass_halpha(1e42, 3000.0) == pytest.approx(1.075 * 10**6.57 * 3.0**2.06)
     assert P.virial_mass_hbeta(1e44, 3000.0) == pytest.approx(9.0 * 10**6.91)
     assert P.blr_radius_ltd(1e44) == pytest.approx(10**1.527)
     assert np.isnan(P.virial_mass_halpha(0.0, 3000.0)) and np.isnan(P.virial_mass_hbeta(1e44, np.nan))
     assert np.isnan(P.blr_radius_ltd(-1.0))
     arr = P.virial_mass_halpha(np.array([1e42, 1e43]), np.array([3000.0, 3000.0]))
-    assert arr.shape == (2,) and arr[1] / arr[0] == pytest.approx(10**0.55)
+    assert arr.shape == (2,) and arr[1] / arr[0] == pytest.approx(10**0.47)
 
 
 def test_roche_fraction():

@@ -1,8 +1,7 @@
-"""The multiepoch command: its stages run from the command line on the frozen extract, and the deprecated tiers
-command says so."""
+"""The multiepoch command: its stages run from the command line on the frozen extract, and the removed tiers
+command says what replaces it."""
 
 import os
-import warnings
 
 import pytest
 
@@ -10,6 +9,8 @@ from blrfit import cli
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data", "multiepoch")
+if not os.path.isdir(DATA):  # the extract is in the repository, not in the source distribution
+    pytest.skip("tests/data/multiepoch is not in this copy", allow_module_level=True)
 
 
 def tables():
@@ -60,17 +61,10 @@ def test_help_lists_the_stages(capsys):
         assert stage in text
 
 
-def test_tiers_is_deprecated(capsys):
-    import importlib
-
+def test_tiers_are_removed(capsys):
     import blrfit
 
-    with warnings.catch_warnings(record=True) as w:
-        warnings.simplefilter("always")
-        importlib.reload(
-            blrfit.tiers
-        )  # another test may have imported it already: the warning fires on import
-    assert any("deprecated" in str(x.message) for x in w)
-    with pytest.raises(SystemExit):
-        cli.main(["tiers", "--help"])
-    assert "deprecated" in capsys.readouterr().out
+    assert not hasattr(blrfit, "tiers") and not hasattr(blrfit, "rv")
+    with pytest.raises(SystemExit) as e:
+        cli.main(["tiers", "pairs.ecsv"])
+    assert e.value.code == 2 and "blrfit multiepoch" in capsys.readouterr().err

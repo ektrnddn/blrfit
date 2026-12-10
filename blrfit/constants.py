@@ -168,6 +168,28 @@ NW_F_PRIOR = 0.25  # weak prior pulling the fraction to zero: it decides only wh
 
 # [O III] core plus blueshifted wing (Heckman et al. 1981) in the Hbeta complex.
 SIG_O3_CORE_MAX = 800.0
+# Start of the [O III] core: the velocity at which the doublet (5007 and 4959 at 1/R_OIII, each a Gaussian of this
+# sigma) best matches the data, weighted by the inverse variance and insensitive to a flat pedestal, if that match
+# has S/N >= O3_START_MATCH_SNR; else the input velocity. Until 0.6.0.dev0 the start was the highest point of the
+# data smoothed over 3 pixels without weights, which a single sky residual near the observed [O III] outranks; the
+# core then started there and stayed, raised by the amplitude ordering to the height of the wing, which fitted the
+# line (DR2 Hbeta tier: cores 1,000-1,400 km/s from the input redshift on single-pixel OH residuals, 9,378-9,571 A
+# recurring across objects, and the wing at its minimum width near zero). A width floor for the core (sigma 69 km/s,
+# PyQSOFit's) was tried with this start and changed 13 strong offsets of 8,989 test fits while worsening chi-square
+# in more fits; it is not used.
+O3_START_MATCH_SIG = 200.0
+O3_START_MATCH_SNR = 5.0
+# Tags on an Hbeta fit whose systemic velocity is the [O III] core (summary column <P>_tags; tags are information,
+# not quality flags: no class, flag, measurable or strong-offset rule reads them): 'o3_weak', the doublet match below
+# O3_START_MATCH_SNR (the core started at the input redshift and the systemic is not measured by [O III]);
+# 'o3_wing_red', the [O III] wing more than O3_WING_RED_KMS redward of the core (outflow wings are blue; on the DR2
+# Hbeta tier a red "wing" marked a core displaced from the line: 501 strong offsets of 2,371 before the start was
+# fixed, 67 after). Their numbers are in <P>_o3_match_snr and <P>_o3_wing_dv.
+O3_WING_RED_KMS = 300.0
+# Keeping the old smoothed peak as a second start, the fit choosing by chi-square, was tried (2026-10-30) and is not
+# used: a large sky residual does lower chi-square, and on the 130 Hbeta gold candidates the core went back onto the
+# residual in 7 (with a width floor of 69 km/s, in 2); on the test list more strong offsets kept a "wing" redward
+# of the core (81 against 67) and chi-square worsened in more fits (268 against 219 by more than 10).
 SIG_WING_MIN, SIG_WING_MAX = 250.0, 2500.0
 V_WING_MIN, V_WING_MAX = -2500.0, 500.0  # [O III] wings are blue
 # With overlapping width ranges the two components can exchange roles (the wing
@@ -225,6 +247,49 @@ BROAD_WIDTH_PENALTY_SCALE = 10.0  # km/s of sigma deficit per unit residual
 BROAD_STARTS_KMS = (0.0, 1500.0, -1500.0, 3000.0, -3000.0)  # first-component starts
 MAX_BROAD = 3
 DBIC = 10.0  # a more complex model must improve the BIC by this much
+# Broad [O III] base. The [O III] model above (a core and one wing) has nothing
+# broader than its wing, which in the DESI H-beta fits is narrow (median sigma
+# 370 km/s). Where [O III] is strong, the flux of a broader base between [O III]
+# 4959 and 5007 is then taken by a broad H-beta Gaussian centred between the
+# two lines (+6000 to +8100 km/s) at the width limit of the hinge above: 1,299
+# of the 2,183 two-peaked class-B H-beta fits of the DESI DR2 H-beta tier had
+# such a "red peak", at a rate rising from 1.9 to 44 per 1,000 fits as the
+# [O III] core S/N rises from below 5 to above 80. A second, broad [O III]
+# wing on both lines (the base) takes that flux; it is fitted only where the
+# selected fit has such a Gaussian, so that every other fit stays as it was:
+# switched on everywhere, it moved 24 of 120 tested strong H-beta offsets below
+# 1000 km/s at a median Delta BIC of +7.3, i.e. where the data do not ask for it.
+#   trigger  a broad Gaussian centred more than O3_BASE_TRIGGER_KMS redward of
+#            the systemic velocity and narrower than O3_BASE_TRIGGER_WIDTH |v|
+#            (FWHM / |v|, |v| from the line as in the hinge above). In the false
+#            peaks the Gaussian sits at the hinge limit (40 per cent below 0.4,
+#            median 0.45); broad red wings under [O III] are wider: the six such
+#            Gaussians of class-A fits kept on visual inspection have 0.71-1.55,
+#            and of the 61 in genuine-looking double-peaked fits none above 0.7
+#            is at the hinge limit, while 12 of the 21 below 0.7 are.
+#   choice   the fit with the base is refitted from scratch (1-3 broad
+#            Gaussians by the BIC) and kept unless its BIC is worse than that of
+#            the fit without it by more than O3_BASE_DBIC. A broad H-beta
+#            Gaussian between the two [O III] lines is the less plausible
+#            reading of the same flux, so the base needs no BIC gain to be kept,
+#            only no clear loss. On the 1,299 false peaks this rule removed
+#            1,103; on 884 genuine-looking double-peaked fits it changed 12.
+O3_BASE = True  # fit_spectrum default; False reproduces version 0.5
+# beyond the red peaks of disk emitters (median +2000 km/s) and short of [O III] 4959 (+6020)
+O3_BASE_TRIGGER_KMS = 5500.0
+O3_BASE_TRIGGER_WIDTH = 0.7
+O3_BASE_DBIC = DBIC
+# Bounds of the base: centred within V_O3_BASE_MIN..V_O3_BASE_MAX of [O III] and
+# as wide as SIG_O3_BASE_MIN..SIG_O3_BASE_MAX, the range of the broad outflow
+# components of luminous quasars; its lower width bound exceeds the wing's
+# median so that it does not duplicate the wing, and a width hinge keeps the
+# wing no wider than the base. The flux it took in the DESI false peaks: median
+# sigma 980 km/s, centre -1030 km/s.
+V_O3_BASE_MIN, V_O3_BASE_MAX = -3000.0, 500.0
+SIG_O3_BASE_MIN, SIG_O3_BASE_MAX = 800.0, 2500.0
+O3_BASE_V_START = -1000.0  # starting centre, km/s from [O III]
+O3_BASE_SIG_START = 1200.0  # starting sigma, km/s
+O3_BASE_AMP_START = 0.03  # starting amplitude, fraction of the [O III] 5007 peak estimate
 # Equally good decompositions. The starts of a line complex can end at points
 # whose chi-square differ by less than the noise while their broad profiles
 # differ: on the 2001 SDSS spectrum of J001224 with the single-start continuum
@@ -318,48 +383,10 @@ MC_DEFAULT_N = 30
 MC_MIN_SAMPLES = 5
 
 # ----------------------------------------------------------------------------
-# Cross-correlation between epochs (rv.py, deprecated since 0.4.0: the template
-# cross-correlation of pairs.py supersedes it; its calibration was never re-measured)
+# Template cross-correlation of an epoch pair (pairs.py)
 # ----------------------------------------------------------------------------
-CCF_VMAX_KMS = 2000.0  # default search range
-CCF_WIN_FWHM = 1.5  # window +/- this * FWHM about c(1/2) ...
-CCF_WIN_MIN_KMS = 2000.0  # ... but at least this
 CCF_NSUB_FRAC = 0.07  # narrow-subtraction uncertainty, fraction of the narrow model
-CCF_CLIP_SIGMA = 5.0  # outlier clip at the first-pass minimum
 CCF_DCHI2_99 = 6.63  # Delta chi-square for a 99 per cent interval on one parameter
-CCF_SIG_FROM_99 = 2.576  # 99 per cent two-sided <-> 1 sigma
-CCF_SYS_KMS = {
-    "Halpha": 155.0,
-    "Hbeta": 79.0,
-}  # on-sky floors from consecutive DESI epochs (0.1.0 calibration; superseded with rv.py, never re-measured)
-CCF_SYS_HBETA_LOWSNR_KMS = 157.0  # Hbeta at S/N proxy < 8 (0.1.0 calibration; superseded)
-CCF_DIR_CUT_KMS = {
-    "Halpha": 466.0,
-    "Hbeta": 238.0,
-}  # direction-mismatch cut of the reliable tier (0.1.0 calibration; superseded with rv.py, never re-measured)
-CCF_PROFILE_Z_MAX = 5.0  # profile-stability cut of the reliable tier
-# Profile-stability grades for pairs across surveys (an SDSS spectrum against a
-# DESI template). z_prof is a significance: for DESI-DESI pairs its median is
-# -14 and 3 per cent of the pairs exceed 5, for SDSS-DESI pairs 43 per cent of
-# the Halpha points exceed 5 and the value rises with signal-to-noise, because
-# resolution, aperture and calibration differences between the surveys become
-# significant as the noise shrinks. The velocity scatter of such points does
-# not grow until z_prof is well above 5, so instead of the hard cut they are
-# graded and their error floor inflated. Measured on the SDSS-to-DESI velocity
-# change of the non-candidate objects of the DESI catalogue (direction cut
-# passed; Halpha 582 / 145 / 339 points, Hbeta 781 / 69 / 87 points in the
-# three grades): NMAD 143, 161, 262 km/s (Halpha) and 147, 208, 221 km/s (Hbeta).
-# The grade bounds, inflation factors and null floor are the 0.1.0 calibration,
-# measured with the frozen estimator; superseded with rv.py (0.4.0), never re-measured.
-PROFILE_GRADE_Z = (("stable", 5.0), ("mild", 10.0), ("changed", np.inf))  # upper bounds of z_prof
-PROFILE_GRADE_INFLATION = {
-    "Halpha": {"stable": 1.0, "mild": 1.15, "changed": 1.85},
-    "Hbeta": {"stable": 1.0, "mild": 1.4, "changed": 1.5},
-}
-CCF_NULL_KMS = {
-    "Halpha": 143.0,
-    "Hbeta": 147.0,
-}  # cross-survey floor of a stable-grade point (as above; 0.1.0 calibration)
 
 # ----------------------------------------------------------------------------
 # Monte Carlo alias diagnostic (errors.py)
@@ -460,7 +487,7 @@ RESIDUAL_PROTECT_KMS = 600.0
 RESIDUAL_OUTLIER_MIN_PIX = 3
 
 # ----------------------------------------------------------------------------
-# Narrow-line frame veto of an epoch pair (rv.py, frame_check)
+# Narrow-line frame veto of an epoch pair (pairs.py)
 # ----------------------------------------------------------------------------
 # Two spectra of one object share a wavelength frame only if their narrow-line
 # zero point (the [O III] 5007 shift of one against the other, or [S II] where
@@ -477,7 +504,7 @@ RESIDUAL_OUTLIER_MIN_PIX = 3
 FRAME_VETO_KMS = 200.0
 
 # ----------------------------------------------------------------------------
-# Plausibility of an epoch-pair match (rv.py: ccf_shift, shift_bidirectional)
+# Plausibility of an epoch-pair match (pairs.py)
 # ----------------------------------------------------------------------------
 # The fitted flux factor of the template (profile = factor x template + baseline).
 # Broad-line fluxes of one object differ between epochs by factors of order two
@@ -496,29 +523,6 @@ CCF_SCALE_PRODUCT_RANGE = (0.5, 2.0)
 # double-peaked or flat-topped profile can be matched onto the other with a
 # changed flux factor.
 CCF_ALT_MIN_SEP_KMS = 500.0
-
-# ----------------------------------------------------------------------------
-# Two-stage shift search (rv.py, ccf_shift)
-# ----------------------------------------------------------------------------
-# The curve statistic G = chi-square - N_pix compares shifts that may use
-# different numbers of pixels. Where the two profiles differ (reduced
-# chi-square above one) every pixel removed lowers G, so a search over shifts
-# with different pixel sets drifts toward the shifts at which the template
-# leaves the window: on the DR1 bench two DESI epochs 22 days apart gave
-# -4480 km/s with a 5000 km/s search. Every scan therefore uses the window
-# pixels that have data in both spectra at each of its shifts. A floor on the
-# overlap fraction does not work instead: the windows of broad lines (+/- 1.5
-# FWHM) reach the edges of the fitted spectrum (median width 23000 km/s in
-# Halpha on the bench), so every shift loses overlap and a floor of 0.95 caps
-# the search at about 900 km/s.
-# Stage 1 keeps at least this fraction of the window's pixels; where +/- vmax
-# would keep fewer, the search range is reduced until it does.
-CCF_COMMON_MIN_FRAC = 0.5
-# Stage 2 measures the shift over shifts within this range of the stage-1
-# minimum (at least CCF_REFINE_HALF_PIX pixels, room for the polynomial
-# refinement over +/- 10 pixels), on nearly the whole window.
-CCF_REFINE_HALF_KMS = 600.0
-CCF_REFINE_HALF_PIX = 20
 
 # ----------------------------------------------------------------------------
 # Velocity changes between epochs (pairs.py)
@@ -573,32 +577,3 @@ PAIR_SHAPE_MAX = 0.5
 # this fractional width (narrow="prior"); the validated configuration keeps
 # every epoch's own narrow model (narrow="none").
 PAIR_PRIOR_FRAC = 0.10
-
-# ----------------------------------------------------------------------------
-# Candidate tiers from the pairs of a target (tiers.py)
-# ----------------------------------------------------------------------------
-# A change counts as a mover at TIER_SIG_BINARY times its total error: under
-# pure noise one of 330 SDSS pairs exceeded three sigma (0.9 expected) and
-# none four. Between TIER_SIG_MARGINAL and TIER_SIG_BINARY it is marginal.
-TIER_SIG_BINARY = 4.0
-TIER_SIG_MARGINAL = 3.0
-# The other Balmer line, where measured, must agree within this many sigma of
-# the combined error.
-TIER_TWO_LINE_NSIG = 2.0
-# The two fits' own systemic velocities must agree: a difference of hundreds of
-# km/s is a failed narrow-line fit in one epoch, not a frame to measure in.
-TIER_VSYS_MAX_KMS = 200.0
-# Both epochs of a counted pair need this integrated broad-line S/N, the floor
-# of the validation; below it a template matches noise.
-TIER_SNR_MIN = 8.0
-# The platinum tier, the two-line criterion of Guo et al. (2019) made strict:
-# a changed profile slips under the shape screen of 0.5 per pixel, and very
-# broad low-contrast lines give direction mismatches of two to three sigma
-# without reaching three.
-TIER_PLATINUM_SHAPE_MAX = 0.3
-TIER_PLATINUM_MISMATCH_NSIG = 2.0
-TIER_PLATINUM_PEAK_SNR = 8.0
-# Orbital plausibility: a change above the largest change any orbit allows at
-# the virial mass, at this many sigma below the measured value, cannot be the
-# active hole's orbital motion (physics.orbital_limits, mass ratio 0.1).
-TIER_ORBIT_NSIG = 2.0

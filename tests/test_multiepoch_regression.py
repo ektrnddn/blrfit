@@ -18,6 +18,8 @@ from blrfit.multiepoch import Inputs, run_orbits, run_verdicts
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.join(HERE, "data", "multiepoch")
+if not os.path.isdir(DATA):  # the extract is in the repository, not in the source distribution
+    pytest.skip("tests/data/multiepoch is not in this copy", allow_module_level=True)
 RENAMED_COLUMNS = {"n_clean_pairs": "n_pairs_4sig"}
 RENAMED_TAGS = {"more than one clean pair": "two pairs above 4 sigma"}
 
@@ -99,9 +101,9 @@ def test_objects_reproduce_the_run_of_record(run_dir):
 def test_the_time_level_leave_one_out_is_recorded(run_dir):
     rows = read(os.path.join(run_dir, "verdicts.csv"))
     robust = [r for r in rows if r["verdict"] == "moving" and int(float(r["n_times"])) >= 3
-              and "disappears when one spectrum is excluded" not in r["tags"]]  # fmt: skip
+              and "rests on one spectrum" not in r["tags"]]  # fmt: skip
     assert robust
-    tagged = [r for r in robust if "disappears when one time is excluded" in r["tags"]]
+    tagged = [r for r in robust if "rests on one time" in r["tags"]]
     assert all(r["rests_on_time"] for r in tagged)
     assert all(not r["rests_on_time"] for r in robust if r not in tagged)
 

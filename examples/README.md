@@ -28,13 +28,16 @@ blrfit fit data/spec-*.fits --survey sdss --out output/all
 # Monte Carlo errors (slower)
 blrfit fit data/spec-0651-52141-0072.fits --survey sdss --z 0.2288 --nmc 200 --out output/mc
 
-# the two epochs of J001224: fits, the velocity change of each broad line, the candidate tier
+# the two epochs of J001224: fits and the velocity change of each broad line
 blrfit pair data/spec-0651-52141-0072.fits data/spec-7169-56628-0344.fits --survey sdss --z 0.2288 --out output/pair
 
 # the public spectra of the DESI target, downloaded (needs the fetch extra)
 blrfit fit --targetid 39627574082538900 --include-sdss --out output/public
 ```
 
-The `spec-*.fits` batch runs at the redshift in each file. The same steps in Python are
-in [quickstart.ipynb](quickstart.ipynb); the model, the outputs and the validation are
-described in [docs](../docs/method.md).
+The `spec-*.fits` batch runs at the redshift in each file. The same steps in Python, with
+their outputs, are in three notebooks: [quickstart.ipynb](quickstart.ipynb) (one spectrum,
+its classes, flags and figure, a table of fits, Monte Carlo errors),
+[inputs.ipynb](inputs.ipynb) (the DESI coadd, the SDSS files and the table) and
+[two_epochs.ipynb](two_epochs.ipynb) (the velocity change of J001224 between 2001 and
+2013). The model, the outputs and the validation are described in [docs](../docs/method.md).

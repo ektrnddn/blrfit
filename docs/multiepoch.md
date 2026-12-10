@@ -1,8 +1,8 @@
 # Velocity curves and verdicts
 
 `blrfit multiepoch` takes the pair tables of `blrfit pair` for many objects and decides, object by
-object and line by line, whether the broad line moves. It is the analysis of Dadiani & Palmese
-(2026, "Cosmic Pairs"), Sections 4.5–4.8 and 6, and every definition below is theirs.
+object and line by line, whether the broad line moves. It is the analysis of Dadiani
+(2026, "Cosmic Pairs"), Sections 4.5–4.8 and 6, and every definition below comes from it.
 
 ```
 blrfit multiepoch calibrate  --pairs PAIRS.csv --catalog CATALOG                 --out DIR
@@ -109,8 +109,8 @@ Tags of a moving line (`tags` in `verdicts.csv`):
 | `steady` / `not steady` | with three or more times over more than a year, a constant acceleration fits the velocities at p ≥ 0.01 (`p_steady`, `accel`, `accel_err`) |
 | `allowed by its mass` / `faster than its mass allows` / `no mass` | no change between two times exceeds the largest change an orbit at the virial mass allows over their gap, 2 v(P) \|sin(πΔt/P)\| at the most favorable P ≥ P_min (q = 0.1, edge-on), by more than 2σ; `too_fast` lists the pairs of times that do. `too_fast_generous` and `mass_label` repeat the test at the generous limit of the mass (the BLR radius halved and the mass doubled: P_min × 0.25, v_max × 2) |
 | `two spectra or one pair of times` | the line has two times only |
-| `disappears when one spectrum is excluded` | the motion test, repeated with each spectrum left out, falls below 3σ for some spectrum (`rests_on` names it) |
-| `disappears when one time is excluded` | the same with every spectrum of one time left out, so that a time of several spectra can be removed whole (`rests_on_time`) |
+| `rests on one spectrum` | the motion test, repeated with each spectrum left out, falls below 3σ for some spectrum (`rests_on` names it) |
+| `rests on one time` | the same with every spectrum of one time left out, so that a time of several spectra can be removed whole (`rests_on_time`) |
 | `two pairs above 4 sigma` | two or more pairs across times change by at least 4σ in the full noise model (`n_pairs_4sig`) |
 | `strict` | the best pair has shape ≤ 0.3, its two directions within 2σ of each other and both broad peaks at 8σ or more per pixel |
 | `profile does not match in some pairs` | the line also has measured pairs whose profiles do not match |

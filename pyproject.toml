@@ -1,20 +1,20 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "blrfit"
-version = "0.5.0"
+version = "0.6.0"
 description = "Fit the broad Balmer lines of AGN spectra: offsets from the narrow-line reference, profile classes and quality flags"
 readme = "README.md"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{name = "Ekaterine Dadiani", email = "edadiani@andrew.cmu.edu"}]
 requires-python = ">=3.10"
 keywords = ["AGN", "quasar", "broad emission lines", "spectroscopy", "DESI", "SDSS", "black hole binaries"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
@@ -43,8 +43,10 @@ blrfit = "blrfit.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/ektrnddn/blrfit"
-Documentation = "https://github.com/ektrnddn/blrfit#readme"
+Documentation = "https://github.com/ektrnddn/blrfit/tree/main/docs"
+Examples = "https://github.com/ektrnddn/blrfit/tree/main/examples"
 Issues = "https://github.com/ektrnddn/blrfit/issues"
+DOI = "https://doi.org/10.5281/zenodo.23287993"
 Changelog = "https://github.com/ektrnddn/blrfit/blob/main/CHANGELOG.md"
 
 [tool.setuptools.packages.find]

@@ -144,11 +144,14 @@ def l5100_from_line(l_line, line="Halpha"):
 
 def virial_mass_halpha(l_halpha, fwhm_kms):
     """Black-hole mass in solar masses from the broad Halpha luminosity (erg/s)
-    and FWHM (km/s), Greene & Ho (2005): M = 2.0e6 (L/1e42)^0.55 (FWHM/1e3)^2.06;
-    NaN where the luminosity or the width is not positive."""
+    and FWHM (km/s), Reines et al. (2013, eq. 5) as given by Reines & Volonteri
+    (2015, eq. 1): log M = log 1.075 + 6.57 + 0.47 log(L/1e42) + 2.06 log(FWHM/1e3),
+    the method of Greene & Ho (2005) with the radius-luminosity relation of Bentz
+    et al. (2013) and a mean virial factor of 4.3; NaN where the luminosity or the
+    width is not positive."""
     l_halpha, fwhm = np.asarray(l_halpha, float), np.asarray(fwhm_kms, float)
     with np.errstate(invalid="ignore", divide="ignore"):
-        m = 2.0e6 * (l_halpha / 1e42) ** 0.55 * (fwhm / 1e3) ** 2.06
+        m = 1.075 * 10**6.57 * (l_halpha / 1e42) ** 0.47 * (fwhm / 1e3) ** 2.06
         out = np.where((l_halpha > 0) & (fwhm > 0), m, np.nan)
     return float(out) if out.ndim == 0 else out
 
@@ -188,8 +191,8 @@ def orbital_limits(m_active, r_blr_ltd, q=0.1):
     velocity amplitude of the active hole seen edge-on (km/s) and the period
     (years) at that separation. A wider orbit is slower, v = vmax (P/pmin)^(-1/3),
     so vmax is the largest orbital velocity the active hole can have and pmin the
-    shortest period. The permissive bound of the tiers takes q = 0.1, the
-    heavier companion that makes the active hole move fastest. Returns
+    shortest period. The default q = 0.1 is the permissive bound: the heavier
+    companion makes the active hole move fastest. Returns
     dict(amin_pc, vmax_kms, pmin_yr), NaN where the inputs are not positive."""
     m, r, q = np.asarray(m_active, float), np.asarray(r_blr_ltd, float), float(q)
     with np.errstate(invalid="ignore", divide="ignore"):

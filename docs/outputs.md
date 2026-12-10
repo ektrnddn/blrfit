@@ -101,6 +101,8 @@ when the slope is flagged `pl_unphysical`.
 | `data_v_peak`, `data_c50`, `data_centroid_win` | km/s | peak, c(1/2) and windowed centroid of the lightly smoothed data, relative to the input redshift |
 | `dv_spread`, `fwhm_spread`, `n_equivalent` | km/s, km/s, — | the degeneracy check: spread of Δv and FWHM over the equally good decompositions, and their number |
 | `n_residual_outliers`, `params_at_bound` | | pixels more than 5σ off the model away from the narrow lines; fitted parameters on a bound |
+| `o3_base`, `o3_base_trigger`, `o3_base_dbic`, `c50_sys_alt` | —, —, —, km/s | Hβ only: the broad [O III] base kept (1) or not (0), the rule triggered (1) or not, the BIC with the base minus without it, and the c(1/2) of the fit not kept ([method](method.md#broad-o-iii-base)); absent for a fit made without the rule (`o3_base=False`), whose columns are those of version 0.5 |
+| `o3_match_snr`, `o3_wing_dv`, `tags` | —, km/s, — | Hβ only, where the [O III] core sets the systemic velocity: the S/N of the [O III] doublet match on the fitted data, the [O III] wing velocity from the core, and tags, comma separated: `o3_weak` (match S/N below 5: no [O III] systemic, the core started at the input redshift) and `o3_wing_red` (the wing more than 300 km/s redward of the core, where an outflow wing does not lie). Tags are information, not flags: no class, flag, measurable or strong-offset rule reads them ([method](method.md#systemic-velocity)) |
 | `systemic_source` | | the narrow lines that define v_n |
 
 **Monte Carlo** (with `--nmc`), per line:
@@ -138,8 +140,8 @@ versions and this one can be read alike.)
 ## Pair table
 
 For the epochs of one object, `blrfit pair` writes `<out>/blrfit_pairs.ecsv` (or `--table`,
-FITS, ECSV or CSV), one row per pair and line, with the target and tier tables beside it
-(`blrfit_targets.ecsv`, `blrfit_tiers.ecsv`) and one figure per pair and line,
+FITS, ECSV or CSV), one row per pair and line, with the target table beside it
+(`blrfit_targets.ecsv`) and one figure per pair and line,
 `<A>__<B>_<line>_pair.png`: the two epochs' broad-only data with A's template at the
 best shift, the χ² curves of both directions, the pulls at the best shift and the
 narrow-line region. The method is on the [method page](method.md#velocity-changes-between-epochs).
@@ -197,18 +199,7 @@ virial mass `logmbh` (`logmbh_ha` from broad Hα where measurable, else `logmbh_
 `pl_unphysical`, the value implied by the broad Hα or Hβ luminosity, and `l5100_pl` keeps
 the power law), the broad-line radius `r_blr_ltd` (light-days) and the orbital limits
 `vmax_q01`, `pmin_q01_yr`, `vmax_q1`, `pmin_q1_yr` (km/s and years, for mass ratios 0.1 and
-1; [method](method.md#candidate-tiers)).
-
-## Tier table
-
-Deprecated since 0.5.0 (the verdicts of `blrfit multiepoch` replace the tiers; its run directory
-is described in [multiepoch.md](multiepoch.md#outputs-of-a-run-directory)); `blrfit pair` no longer
-writes this table. One row per object, the strongest first: `tier`, `reason` (the pair, line and numbers
-behind the verdict), and for the pair behind it `line`, `pair`, `s_kms`, `err_kms`, `sigma`,
-`shape_max`, `two_line_agree`, `dt_rest_yr`, `orbital_ok`, the longest allowed periods
-`p_max_q01_yr` and `p_max_q1_yr`, `p_min_q1_yr`, `logmbh`, and `n_pairs`. `blrfit tiers`
-reads one or more pair tables (and the target tables beside them, or `--targets`) and
-writes the same table for all their objects.
+1; [method](method.md#orbital-bound)).
 
 ## Public searches
 
